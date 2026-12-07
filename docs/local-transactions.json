@@ -1,0 +1,332 @@
+[
+  {
+    "label": "Deploy SeatBond",
+    "chain_id": "dev",
+    "hash": "PWSKoSF0CKpZUBkUKS0IW2HKq53aQ0IJIwTP6E8BHnE=",
+    "height": 34,
+    "receipt": {
+      "ResponseBase": {
+        "Error": null,
+        "Data": null,
+        "Events": [
+          {
+            "@type": "/tm.StorageDepositEvent",
+            "bytes_delta": "24008",
+            "fee_delta": "2400800ugnot",
+            "pkg_path": "gno.land/r/g18fgpe74qtv9m8edu5f50x4l89vl72ym2sgrn3z/seatbond"
+          }
+        ],
+        "Log": "msg:0,success:true,log:,events:[]",
+        "Info": ""
+      },
+      "GasWanted": "100000000",
+      "GasUsed": "32811621"
+    }
+  },
+  {
+    "label": "Fund guest1",
+    "chain_id": "dev",
+    "hash": "VCvNJYiIy/MwICasP4F3N2r5pa95WMfRuQPcIaEZ8/0=",
+    "height": 36,
+    "receipt": {
+      "ResponseBase": {
+        "Error": null,
+        "Data": null,
+        "Events": [
+          {
+            "@type": "/bank.TransferEvent",
+            "from": "g18fgpe74qtv9m8edu5f50x4l89vl72ym2sgrn3z",
+            "to": "g1h82rs0ksgy9a3fh89phm7dnrltfyjhdackp0a3",
+            "coins": "60000000ugnot"
+          }
+        ],
+        "Log": "msg:0,success:true,log:,events:[]",
+        "Info": ""
+      },
+      "GasWanted": "100000000",
+      "GasUsed": "932667"
+    }
+  },
+  {
+    "label": "Fund guest2",
+    "chain_id": "dev",
+    "hash": "D7tlUxLS0tHcCti0yQERRqrPfc2rVpvdiBrCwkLKaDE=",
+    "height": 38,
+    "receipt": {
+      "ResponseBase": {
+        "Error": null,
+        "Data": null,
+        "Events": [
+          {
+            "@type": "/bank.TransferEvent",
+            "from": "g18fgpe74qtv9m8edu5f50x4l89vl72ym2sgrn3z",
+            "to": "g1eeg6qqzp4xpqtj065re5v82hj6cnpgwrgjh6a3",
+            "coins": "60000000ugnot"
+          }
+        ],
+        "Log": "msg:0,success:true,log:,events:[]",
+        "Info": ""
+      },
+      "GasWanted": "100000000",
+      "GasUsed": "932667"
+    }
+  },
+  {
+    "label": "Fund guest3",
+    "chain_id": "dev",
+    "hash": "5+vH+GmAlg5qoeAAHtM/0RpqXYwOILDTMlwILEe8Of8=",
+    "height": 40,
+    "receipt": {
+      "ResponseBase": {
+        "Error": null,
+        "Data": null,
+        "Events": [
+          {
+            "@type": "/bank.TransferEvent",
+            "from": "g18fgpe74qtv9m8edu5f50x4l89vl72ym2sgrn3z",
+            "to": "g1f50zehl5uwqttzvtuvp87s3ef3644ruga4u2jl",
+            "coins": "60000000ugnot"
+          }
+        ],
+        "Log": "msg:0,success:true,log:,events:[]",
+        "Info": ""
+      },
+      "GasWanted": "100000000",
+      "GasUsed": "932667"
+    }
+  },
+  {
+    "label": "Create deployer",
+    "chain_id": "dev",
+    "hash": "OQzv37ii97hORX8ORiWan6rJ5AEPzk8zVy4EpKUpXnA=",
+    "height": 42,
+    "receipt": {
+      "ResponseBase": {
+        "Error": null,
+        "Data": "KDEgaW50KQoK",
+        "Events": [
+          {
+            "@type": "/tm.StorageDepositEvent",
+            "bytes_delta": "2444",
+            "fee_delta": "244400ugnot",
+            "pkg_path": "gno.land/r/g18fgpe74qtv9m8edu5f50x4l89vl72ym2sgrn3z/seatbond"
+          }
+        ],
+        "Log": "msg:0,success:true,log:,events:[]",
+        "Info": ""
+      },
+      "GasWanted": "100000000",
+      "GasUsed": "4195849"
+    }
+  },
+  {
+    "label": "Join guest1",
+    "chain_id": "dev",
+    "hash": "rLPO7SAvxAgHh6uC8gxfzL7LCQv3FzSTwoMMNLYbT7E=",
+    "height": 44,
+    "receipt": {
+      "ResponseBase": {
+        "Error": null,
+        "Data": "Cgo=",
+        "Events": [
+          {
+            "@type": "/bank.TransferEvent",
+            "from": "g1h82rs0ksgy9a3fh89phm7dnrltfyjhdackp0a3",
+            "to": "g1h6ad5zl85zwgw2qjyukfaj7q43qyw06tlvmwc3",
+            "coins": "1000001ugnot"
+          },
+          {
+            "@type": "/tm.StorageDepositEvent",
+            "bytes_delta": "884",
+            "fee_delta": "88400ugnot",
+            "pkg_path": "gno.land/r/g18fgpe74qtv9m8edu5f50x4l89vl72ym2sgrn3z/seatbond"
+          }
+        ],
+        "Log": "msg:0,success:true,log:,events:[]",
+        "Info": ""
+      },
+      "GasWanted": "100000000",
+      "GasUsed": "3888734"
+    }
+  },
+  {
+    "label": "Join guest2",
+    "chain_id": "dev",
+    "hash": "IVJSPV/AikXMSPts6mlwTBDXkMQ8o3zlhNyCbVMBG6U=",
+    "height": 46,
+    "receipt": {
+      "ResponseBase": {
+        "Error": null,
+        "Data": "Cgo=",
+        "Events": [
+          {
+            "@type": "/bank.TransferEvent",
+            "from": "g1eeg6qqzp4xpqtj065re5v82hj6cnpgwrgjh6a3",
+            "to": "g1h6ad5zl85zwgw2qjyukfaj7q43qyw06tlvmwc3",
+            "coins": "1000001ugnot"
+          },
+          {
+            "@type": "/tm.StorageDepositEvent",
+            "bytes_delta": "564",
+            "fee_delta": "56400ugnot",
+            "pkg_path": "gno.land/r/g18fgpe74qtv9m8edu5f50x4l89vl72ym2sgrn3z/seatbond"
+          }
+        ],
+        "Log": "msg:0,success:true,log:,events:[]",
+        "Info": ""
+      },
+      "GasWanted": "100000000",
+      "GasUsed": "3804828"
+    }
+  },
+  {
+    "label": "Join guest3",
+    "chain_id": "dev",
+    "hash": "JPzyDV60IW6ROxvyCLVjY8f+nkcbKdK+EIEAkwmpHhg=",
+    "height": 48,
+    "receipt": {
+      "ResponseBase": {
+        "Error": null,
+        "Data": "Cgo=",
+        "Events": [
+          {
+            "@type": "/bank.TransferEvent",
+            "from": "g1f50zehl5uwqttzvtuvp87s3ef3644ruga4u2jl",
+            "to": "g1h6ad5zl85zwgw2qjyukfaj7q43qyw06tlvmwc3",
+            "coins": "1000001ugnot"
+          },
+          {
+            "@type": "/tm.StorageDepositEvent",
+            "bytes_delta": "564",
+            "fee_delta": "56400ugnot",
+            "pkg_path": "gno.land/r/g18fgpe74qtv9m8edu5f50x4l89vl72ym2sgrn3z/seatbond"
+          }
+        ],
+        "Log": "msg:0,success:true,log:,events:[]",
+        "Info": ""
+      },
+      "GasWanted": "100000000",
+      "GasUsed": "3937077"
+    }
+  },
+  {
+    "label": "CheckIn guest1",
+    "chain_id": "dev",
+    "hash": "p1uoTJlayqse7m76lgCF7S1bJrCjkTaqHZYauAYo5CA=",
+    "height": 101,
+    "receipt": {
+      "ResponseBase": {
+        "Error": null,
+        "Data": "Cgo=",
+        "Events": [
+          {
+            "@type": "/bank.TransferEvent",
+            "from": "g1h6ad5zl85zwgw2qjyukfaj7q43qyw06tlvmwc3",
+            "to": "g1h82rs0ksgy9a3fh89phm7dnrltfyjhdackp0a3",
+            "coins": "1000001ugnot"
+          },
+          {
+            "@type": "/tm.StorageDepositEvent",
+            "bytes_delta": "693",
+            "fee_delta": "69300ugnot",
+            "pkg_path": "gno.land/r/g18fgpe74qtv9m8edu5f50x4l89vl72ym2sgrn3z/seatbond"
+          }
+        ],
+        "Log": "msg:0,success:true,log:,events:[]",
+        "Info": ""
+      },
+      "GasWanted": "100000000",
+      "GasUsed": "4554442"
+    }
+  },
+  {
+    "label": "CheckIn guest2",
+    "chain_id": "dev",
+    "hash": "x2qFybYYqcFbOVpbm8EBb2cO3sGATdfqPQE5sz79BEQ=",
+    "height": 103,
+    "receipt": {
+      "ResponseBase": {
+        "Error": null,
+        "Data": "Cgo=",
+        "Events": [
+          {
+            "@type": "/bank.TransferEvent",
+            "from": "g1h6ad5zl85zwgw2qjyukfaj7q43qyw06tlvmwc3",
+            "to": "g1eeg6qqzp4xpqtj065re5v82hj6cnpgwrgjh6a3",
+            "coins": "1000001ugnot"
+          },
+          {
+            "@type": "/tm.StorageDepositEvent",
+            "bytes_delta": "688",
+            "fee_delta": "68800ugnot",
+            "pkg_path": "gno.land/r/g18fgpe74qtv9m8edu5f50x4l89vl72ym2sgrn3z/seatbond"
+          }
+        ],
+        "Log": "msg:0,success:true,log:,events:[]",
+        "Info": ""
+      },
+      "GasWanted": "100000000",
+      "GasUsed": "4634623"
+    }
+  },
+  {
+    "label": "Settle guest3",
+    "chain_id": "dev",
+    "hash": "qIG5VyACRN43GzaXX1tTo0IOnn3byFoX7vRd8TqX1BM=",
+    "height": 139,
+    "receipt": {
+      "ResponseBase": {
+        "Error": null,
+        "Data": "Cgo=",
+        "Events": [
+          {
+            "@type": "/bank.TransferEvent",
+            "from": "g1h6ad5zl85zwgw2qjyukfaj7q43qyw06tlvmwc3",
+            "to": "g1h82rs0ksgy9a3fh89phm7dnrltfyjhdackp0a3",
+            "coins": "500000ugnot"
+          },
+          {
+            "@type": "/bank.TransferEvent",
+            "from": "g1h6ad5zl85zwgw2qjyukfaj7q43qyw06tlvmwc3",
+            "to": "g1eeg6qqzp4xpqtj065re5v82hj6cnpgwrgjh6a3",
+            "coins": "500001ugnot"
+          },
+          {
+            "@type": "/tm.StorageDepositEvent",
+            "bytes_delta": "689",
+            "fee_delta": "68900ugnot",
+            "pkg_path": "gno.land/r/g18fgpe74qtv9m8edu5f50x4l89vl72ym2sgrn3z/seatbond"
+          }
+        ],
+        "Log": "msg:0,success:true,log:,events:[]",
+        "Info": ""
+      },
+      "GasWanted": "100000000",
+      "GasUsed": "5125827"
+    }
+  },
+  {
+    "label": "Create deployer",
+    "chain_id": "dev",
+    "hash": "qv9XHqe2up05VDN99htnr7XbOPod9qqLTs58U+87wo8=",
+    "height": 141,
+    "receipt": {
+      "ResponseBase": {
+        "Error": null,
+        "Data": "KDIgaW50KQoK",
+        "Events": [
+          {
+            "@type": "/tm.StorageDepositEvent",
+            "bytes_delta": "1402",
+            "fee_delta": "140200ugnot",
+            "pkg_path": "gno.land/r/g18fgpe74qtv9m8edu5f50x4l89vl72ym2sgrn3z/seatbond"
+          }
+        ],
+        "Log": "msg:0,success:true,log:,events:[]",
+        "Info": ""
+      },
+      "GasWanted": "100000000",
+      "GasUsed": "4715780"
+    }
+  }
+]

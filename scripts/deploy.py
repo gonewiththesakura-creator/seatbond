@@ -4,6 +4,7 @@ import base64
 import hashlib
 import json
 import re
+import secrets
 import subprocess
 import time
 import urllib.request
@@ -81,19 +82,21 @@ tx('addpkg','deployer','Deploy SeatBond',['-pkgpath',realm,'-pkgdir',str(root/'s
 for name in ['guest1','guest2','guest3']:
     tx('send','deployer','Fund '+name,['-to',accounts[name],'-send','60000000ugnot'])
 n=chain_time(); deadline=n+50; start=n+55; end=n+95
-code='tavern-demo-attendance'  # Public demo code, never a wallet credential.
-commit=hashlib.sha256(('1'+code).encode()).hexdigest()
-call('deployer','Create',[1,'Tavern Workshop: Show Up & Build','Three guests, two arrivals, one shared reward. Local or testnet demonstration.','Workshop room / community call',3,1000001,deadline,start,end,'split',commit])
-for name in ['guest1','guest2','guest3']: call(name,'Join',[1],1000001)
+code=secrets.token_urlsafe(24)  # Private attendance code generated in memory; published only by Reveal.
+commit=hashlib.sha256(('1:'+code).encode()).hexdigest()
+call('deployer','Create',[1,'Tavern Workshop: Show Up & Build','Three guests, two arrivals, one shared reward. Local or testnet demonstration.','Workshop room / community call',3,1000000,deadline,start,end,end+86400,'split',commit,len(code)])
+for name in ['guest1','guest2','guest3']: call(name,'Join',[1],1000000)
 def until(target):
     while chain_time()<target:
         time.sleep(2)
 print('Waiting for check-in window...',flush=True); until(start)
-for name in ['guest1','guest2']: call(name,'CheckIn',[1,code])
+for name in ['guest1','guest2']: call(name,'CheckIn',[1,hashlib.sha256(('1:'+code+':'+accounts[name]).encode()).hexdigest()])
 print('Waiting for settlement...',flush=True); until(end)
-call('guest3','Settle',[1])
-n=chain_time(); commit=hashlib.sha256(('2'+'next-workshop-demo').encode()).hexdigest()
-call('deployer','Create',[2,'Next Builders Office Hours','Bring a question, reserve a seat, and get your deposit back when you attend.','Community video room',12,1000000,n+86400,n+90000,n+93600,'split',commit])
+call('deployer','Reveal',[1,code])
+n=chain_time(); next_code=secrets.token_urlsafe(24); commit=hashlib.sha256(('2:'+next_code).encode()).hexdigest()
+call('deployer','Create',[2,'Next Builders Office Hours','Bring a question, reserve a seat, and get your deposit back when you attend.','Community video room',12,1000000,n+86400,n+90000,n+93600,n+180000,'split',commit,len(next_code)])
+private_dir=root/'.local'; private_dir.mkdir(exist_ok=True)
+(private_dir/('upcoming-'+cfg.chain_id+'.json')).write_text(json.dumps({'event_id':2,'code':next_code}),encoding='utf-8')
 print('Demo complete: '+realm,flush=True)
 if cfg.chain_id=='onyx-1':
     url='https://onyx.testnets.gno.land/'+realm.removeprefix('gno.land/')

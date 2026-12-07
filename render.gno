@@ -24,7 +24,10 @@ func phase(e *Event) string {
 		return e.Status
 	}
 	if now() >= e.End {
-		return "awaiting settlement"
+		if now() >= e.RevealDeadline {
+			return "refund available"
+		}
+		return "awaiting reveal"
 	}
 	if now() >= e.Start {
 		return "check-in live"
@@ -47,27 +50,37 @@ func Render(path string) string {
 		}
 		e := event(id)
 		out += "## " + text(e.Title) + "\n\n**" + phase(e) + "** · " + strconv.Itoa(seats(e)) + " / " + strconv.Itoa(e.Capacity) + " seats\n\n" + text(e.Description) + "\n\n**Where:** " + text(e.Location) + "\n\n**Deposit:** " + money(e.Deposit) + "\n\n**Registration closes:** " + date(e.Deadline) + "\n\n**Check-in:** " + date(e.Start) + " → " + date(e.End) + "\n\n**Organizer:** [" + string(e.Organizer) + "](:person/" + string(e.Organizer) + ")\n\n"
-		out += "### Your deposit, explained\n\nCheck in during the window for an immediate full refund. Waitlisted guests who never get a seat receive a full refund at settlement. Withdraw before registration closes for a full refund.\n\n**No-show policy: " + e.Rule + ".** "
+		out += "### Your deposit, explained\n\nSubmit an address-bound commitment during check-in. Deposits stay locked until the organizer reveals after check-in closes. Waitlisted guests who never get a seat receive a full refund at settlement. Withdraw before registration closes for a full refund.\n\n**No-show policy: " + e.Rule + ".** "
 		if e.Rule == "split" {
-			out += "No-show deposits are divided equally among attendees; the last attendee in registration order gets rounding dust. If nobody attends, the organizer receives the pool."
+			out += "No-show deposits are divided equally among attendees; the last attendee in registration order gets rounding dust. Only a valid organizer reveal can send a zero-attendance pool to the organizer."
 		} else {
 			out += "All no-show deposits go to the organizer."
 		}
-		out += "\n\nShared check-in codes become public after the first check-in. A code proves knowledge, not physical presence. Only reserve if you trust the host.\n\n"
+		out += "\n\nCheck-ins are bound to your address, so a copied commitment is useless. If the host never reveals, everyone is refunded. Use a random code of at least 16 characters; keep it private until check-in closes.\n\n"
 		if e.Status == "open" {
 			if now() < e.Deadline {
 				out += action("Reserve / join waitlist", "Join", id) + " (attach exactly " + money(e.Deposit) + ") · " + action("Withdraw", "Withdraw", id) + "\n\n"
 			}
 			if now() >= e.Start && now() < e.End {
-				out += action("Check in & refund", "CheckIn", id) + "\n\n"
+				out += action("Commit check-in", "CheckIn", id) + "\n\n"
 			}
-			if now() >= e.End {
-				out += action("Settle event", "Settle", id) + "\n\n"
+			if now() >= e.End && now() < e.RevealDeadline {
+				out += action("Reveal & settle (organizer)", "Reveal", id) + "\n\n"
+			}
+			if now() >= e.RevealDeadline {
+				out += action("Refund everyone", "Refund", id) + "\n\n"
 			}
 			if now() < e.Start {
 				out += action("Cancel (organizer)", "Cancel", id) + "\n\n"
 			}
 		}
+		submitted := 0
+		for _, x := range e.Entries {
+			if x.Commit != "" {
+				submitted++
+			}
+		}
+		out += "**Reveal deadline:** " + date(e.RevealDeadline) + "\n\n**Check-ins submitted: " + strconv.Itoa(submitted) + "**\n\n"
 		out += "### Guest list\n\n| Guest | Status |\n| --- | --- |\n"
 		for _, x := range e.Entries {
 			out += "| [" + string(x.Who) + "](:person/" + string(x.Who) + ") | " + x.State + " |\n"
@@ -85,7 +98,7 @@ func Render(path string) string {
 		if r.Finished > 0 {
 			avg = r.RateSum / r.Finished
 		}
-		out += "## Guest passport\n\n" + text(who) + "\n\n**Attendance rate:** " + strconv.Itoa(rate) + "% · Attended: " + strconv.Itoa(r.Attended) + " · No-shows: " + strconv.Itoa(r.Missed) + "\n\n**Events hosted:** " + strconv.Itoa(r.Hosted) + " · Completed: " + strconv.Itoa(r.Finished) + " · Average turnout: " + strconv.Itoa(avg) + "%\n\n### Event history\n\n"
+		out += "## Guest passport\n\n" + text(who) + "\n\n**Attendance rate:** " + strconv.Itoa(rate) + "% · Attended: " + strconv.Itoa(r.Attended) + " · No-shows: " + strconv.Itoa(r.Missed) + "\n\n**Events hosted:** " + strconv.Itoa(r.Hosted) + " · Completed: " + strconv.Itoa(r.Finished) + " · Average turnout: " + strconv.Itoa(avg) + "% ? Unrevealed: " + strconv.Itoa(r.Unrevealed) + "\n\n### Event history\n\n"
 		for _, e := range events {
 			for _, x := range e.Entries {
 				if string(x.Who) == who {

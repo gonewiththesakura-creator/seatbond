@@ -14,11 +14,13 @@ import (
 
 // All money is native ugnot. At most 128 registrations per event bounds refunds.
 type Entry struct {
-	Who   address
-	State string
+	Who           address
+	State, Commit string
 }
 type Event struct {
 	ID                            int
+	CodeLength                    int
+	RevealDeadline                int64
 	Organizer                     address
 	Title, Description, Location  string
 	Capacity                      int
@@ -26,7 +28,7 @@ type Event struct {
 	Rule, CodeHash, Status        string
 	Entries                       []Entry
 }
-type Reputation struct{ Attended, Missed, Hosted, Finished, RateSum int }
+type Reputation struct{ Attended, Missed, Hosted, Finished, RateSum, Unrevealed int }
 
 var events []Event
 var reputations = make(map[string]Reputation)
@@ -55,16 +57,21 @@ func pay(cur realm, who address, amount int64) {
 	}
 }
 
-// HashCode binds a code to the decimal event ID, with no separator.
+// HashCode commits to decimalID + ":" + code. Never query a live private code.
 func HashCode(id int, code string) string {
-	sum := sha256.Sum256([]byte(strconv.Itoa(id) + code))
+	sum := sha256.Sum256([]byte(strconv.Itoa(id) + ":" + code))
 	return hex.EncodeToString(sum[:])
 }
 func NextID() int { return len(events) + 1 }
 
 // expectedID prevents another creation from silently invalidating the commitment.
-func Create(cur realm, expectedID int, title, description, location string, capacity int, deposit, deadline, start, end int64, rule, codeHash string) int {
+func Create(cur realm, expectedID int, title, description, location string, capacity int, deposit, deadline, start, end, revealDeadline int64, rule, codeHash string, codeLength int) int {
 	who := caller(false, cur)
+	require(codeLength >= 16 && codeLength <= 256, "code length must be 16 to 256 bytes")
+	if revealDeadline == 0 {
+		revealDeadline = end + 86400
+	}
+	require(revealDeadline > end && revealDeadline-end <= 604800, "invalid reveal deadline")
 	require(expectedID == NextID(), "event ID changed; recompute commitment")
 	require(len(strings.TrimSpace(title)) > 0 && len(title) <= 100 && len(description) <= 2000 && len(location) > 0 && len(location) <= 300, "invalid event text")
 	require(capacity > 0 && capacity <= 64 && deposit > 0 && deposit <= 1000000000, "invalid capacity or deposit")
@@ -75,7 +82,7 @@ func Create(cur realm, expectedID int, title, description, location string, capa
 	if rule == "" {
 		rule = "split"
 	}
-	events = append(events, Event{ID: expectedID, Organizer: who, Title: title, Description: description, Location: location, Capacity: capacity, Deposit: deposit, Deadline: deadline, Start: start, End: end, Rule: rule, CodeHash: strings.ToLower(codeHash), Status: "open"})
+	events = append(events, Event{ID: expectedID, Organizer: who, Title: title, Description: description, Location: location, Capacity: capacity, Deposit: deposit, Deadline: deadline, Start: start, End: end, Rule: rule, CodeHash: strings.ToLower(codeHash), Status: "open", CodeLength: codeLength, RevealDeadline: revealDeadline})
 	r := reputations[string(who)]
 	r.Hosted++
 	reputations[string(who)] = r
@@ -112,7 +119,7 @@ func Join(cur realm, id int) {
 	if seats(e) >= e.Capacity {
 		state = "waitlist"
 	}
-	e.Entries = append(e.Entries, Entry{who, state})
+	e.Entries = append(e.Entries, Entry{Who: who, State: state})
 }
 func Withdraw(cur realm, id int) {
 	who := caller(false, cur)
@@ -133,34 +140,75 @@ func Withdraw(cur realm, id int) {
 	}
 	pay(cur, who, e.Deposit)
 }
-func CheckIn(cur realm, id int, code string) {
+
+// CheckIn records or replaces one address-bound commitment; no funds move yet.
+func CheckIn(cur realm, id int, commit string) {
 	who := caller(false, cur)
 	e := event(id)
 	active(e)
 	require(now() >= e.Start && now() < e.End, "outside check-in window")
 	i := entry(e, who)
 	require(i >= 0, "not registered")
-	require(e.Entries[i].State == "reserved", "not an unchecked seat holder")
-	require(len(code) <= 256 && HashCode(id, code) == e.CodeHash, "incorrect check-in code")
-	e.Entries[i].State = "attended"
-	r := reputations[string(who)]
-	r.Attended++
-	reputations[string(who)] = r
-	pay(cur, who, e.Deposit)
+	require(e.Entries[i].State == "reserved", "not a seat holder")
+	decoded, err := hex.DecodeString(commit)
+	require(err == nil && len(decoded) == 32, "invalid check-in commitment")
+	e.Entries[i].Commit = strings.ToLower(commit)
+}
+func HashCheckIn(id int, code, who string) string {
+	sum := sha256.Sum256([]byte(strconv.Itoa(id) + ":" + code + ":" + who))
+	return hex.EncodeToString(sum[:])
+}
+
+// Only the host reveals, strictly after commitments close and before the deadline.
+func Reveal(cur realm, id int, code string) {
+	who := caller(false, cur)
+	e := event(id)
+	active(e)
+	require(who == e.Organizer, "only organizer can reveal")
+	require(now() >= e.End && now() < e.RevealDeadline, "outside reveal window")
+	require(len(code) == e.CodeLength && len(code) >= 16, "incorrect code length")
+	require(HashCode(id, code) == e.CodeHash, "incorrect reveal code")
+	settle(cur, id, code)
+}
+func Refund(cur realm, id int) {
+	caller(false, cur)
+	e := event(id)
+	active(e)
+	require(now() >= e.RevealDeadline, "reveal deadline not reached")
+	e.Status = "refunded"
+	r := reputations[string(e.Organizer)]
+	r.Unrevealed++
+	reputations[string(e.Organizer)] = r
+	var refunds []address
+	for i, x := range e.Entries {
+		if x.State == "reserved" || x.State == "waitlist" {
+			refunds = append(refunds, x.Who)
+			e.Entries[i].State = "refunded"
+		}
+	}
+	for _, who := range refunds {
+		pay(cur, who, e.Deposit)
+	}
 }
 
 // Split dust goes to the last attendee in registration order. If nobody attends,
 // no-show deposits go to the organizer. Waitlisted entries always get a refund.
-func Settle(cur realm, id int) {
-	caller(false, cur)
+func settle(cur realm, id int, code string) {
 	e := event(id)
 	active(e)
-	require(now() >= e.End, "check-in has not ended")
+
 	e.Status = "settled"
 	var attendees []address
 	var waiting []address
 	missed := 0
 	for i, x := range e.Entries {
+		if x.State == "reserved" && x.Commit == HashCheckIn(id, code, string(x.Who)) {
+			e.Entries[i].State = "attended"
+			x.State = "attended"
+			r := reputations[string(x.Who)]
+			r.Attended++
+			reputations[string(x.Who)] = r
+		}
 		if x.State == "attended" {
 			attendees = append(attendees, x.Who)
 		}
@@ -183,6 +231,9 @@ func Settle(cur realm, id int) {
 		r.RateSum += len(attendees) * 100 / total
 	}
 	reputations[string(e.Organizer)] = r
+	for _, who := range attendees {
+		pay(cur, who, e.Deposit)
+	}
 	for _, who := range waiting {
 		pay(cur, who, e.Deposit)
 	}

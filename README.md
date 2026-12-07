@@ -3,7 +3,7 @@
 **Refundable event deposits that turn “I'll be there” into a small, visible commitment.**
 
 Free workshops and office hours lose seats to no-shows. SeatBond lets guests lock a
-small native GNOT deposit, recover it immediately when they check in, and share
+small native GNOT deposit, recover it when the organizer reveals after check-in closes, and share
 the no-show pool under rules published before anyone registers. The event ledger,
 escrow, waitlist, refunds and reputation live in a real Gno realm.
 
@@ -35,16 +35,23 @@ These screenshots show the **local chain**, not a public testnet deployment.
    accept a FIFO waitlist that also locks a deposit.
 3. Before registration closes, guests may withdraw for a full refund. The earliest
    waiting guest replaces a withdrawing seat holder automatically.
-4. During `[start, end)`, reserved guests submit the host's check-in code. A valid
-   check-in immediately refunds the deposit and records attendance.
-5. At or after `end`, anyone may settle once. Unpromoted waitlisted guests receive
-   a full refund. Reserved guests who never checked in become no-shows.
+4. During `[start, end)`, guests submit only
+   `SHA256(decimalID + ":" + code + ":" + theirAddress)`. Each reserved guest has one
+   commitment slot and may replace it until the window closes. No money moves yet.
+5. During `[end, revealDeadline)`, the organizer calls `Reveal(id, code)`. The realm
+   verifies `SHA256(decimalID + ":" + code)`, matches each commitment against its
+   own signer's address, refunds attendees, refunds the unpromoted waitlist, and
+   distributes no-show deposits atomically. Reveal succeeds only once.
+6. At `revealDeadline` or later, if no valid reveal happened, anyone may call
+   `Refund(id)`. All outstanding deposits are returned, the organizer receives
+   no no-show pool, and their unrevealed-event reputation count increases.
 
 For **split**, no-show deposits are divided among attendees. Any integer remainder
 goes to the last attendee in original registration order. If nobody attends, the
-organizer receives the pool. For **organizer**, the organizer receives the whole
+organizer receives the pool **only through a valid Reveal**. Non-reveal always
+returns deposits to guests. For **organizer**, the organizer receives the whole
 no-show pool. These rules are displayed on the event page and cannot be edited.
-For example, a 1,000,001 ugnot no-show pool shared by two attendees pays 500,000
+For example, a 1,000,001 ugnot no-show pool in the rounding tests shared by two attendees pays 500,000
 and 500,001 ugnot, in addition to their earlier full deposit refunds.
 
 The host can cancel before check-in starts, refunding both reserved and waiting
@@ -54,17 +61,37 @@ Fees and protocol storage deposits are separate from event deposits.
 
 ## Host and guest guide
 
-On the board, choose **Host an event**. Obtain `NextID()`, choose a strong random
-code privately, and compute lowercase hexadecimal `SHA256(decimalID + code)`
-(UTF-8, no separator). `HashCode(id, code)` documents the calculation, but do not
-publish a real code through a public query or transaction before check-in.
-Submit its commitment to `Create`, using that ID as `expectedID`. If another host
-creates an event first, creation aborts; recompute the commitment for the new ID.
+On the board, choose **Host an event**. Obtain `NextID()`, generate a private
+random ASCII code of at least 16 characters (16-256 bytes), and compute
+`SHA256(decimalID + ":" + code)` locally. Hashes are lowercase hexadecimal over
+UTF-8 bytes, with the literal colon separators shown. Set `codeLength` to the
+code's byte length and publish the hash through `Create`. If another event takes
+that ID, recompute the commitment. Never send a live private code to a public
+hash-helper query: RPC operators can observe it.
 
-Open an event to reserve, withdraw or check in through gnoweb's `$help&func=...`
-transaction links. Join requires the exact published deposit; all other methods
-require no attached funds. The wallet still pays normal transaction fees. Give
-the code to guests when check-in opens. After the window, choose **Settle event**.
+Create enforces a declared code length of 16-256 bytes; Reveal checks the actual
+length equals that declaration. A hash alone cannot prove its preimage's length
+or randomness at creation. A host who lies about length cannot reveal and the
+full-refund fallback applies. Use at least four randomly selected English words
+and at least 16 characters; length alone does not establish entropy.
+
+`revealDeadline=0` selects `end + 24 hours`. An explicit deadline must be after
+`end` and at most seven days after it. Guests can read the immutable deadline
+before reserving. Reveal is rejected at or after that deadline; Refund becomes
+available exactly at it.
+
+Give the private code to attending guests during check-in. Each guest computes
+`SHA256(decimalID + ":" + code + ":" + theirOwnG1Address)` **locally** and sends
+that hash to CheckIn. Copying another person's commitment does not work. The
+host publishes the code only after submissions close. At that point no guest
+can add or replace a commitment. Money and attendance records change at Reveal,
+not at CheckIn. The host must retain the code until reveal. The demo runner uses
+fresh cryptographic randomness; the upcoming demo event's code is retained in
+ignored `../.local/upcoming-<chain>.json` (this is an attendance code, not a wallet
+credential). Never commit that file to Git.
+
+Event-page transaction links use gnoweb's `$help&func=...` interface. Join requires
+the exact deposit; other mutations accept no attached funds. Fees remain payable.
 
 ## Local development
 
@@ -124,17 +151,18 @@ CLI's recursive `./...` traversal emits misleading sibling-package warnings.
 It does not change the VM or contract semantics. The toolkit source is unmodified.
 
 Tests cover parameter validation, wrong deposits, duplicate registrations, waitlist
-promotion, withdrawal refunds and deadlines, wrong codes, early/late/repeated
-check-in, exact refunds, split rounding, organizer payouts, zero attendance,
-premature/repeated settlement, cancellation authorization and refunds, closed-event
-guards, and home/detail/profile rendering. Time is advanced through the testing
+promotion, withdrawal refunds and deadlines, wrong and copied commitments, in-window correction, check-in timing, no early
+refund, Reveal authorization/code/timing/replay, Refund timing and host reputation,
+Reveal/Refund exclusion, split rounding, organizer payouts, zero attendance,
+cancellation and home/detail/profile rendering. Time is advanced through the testing
 context, while bank balances are checked using the standard readonly banker.
 
 [Local transaction evidence](docs/local-transactions.json) contains 12 signed
 transactions, their block heights and RPC delivery receipts. Each recorded hash was
 matched to SHA256 of its transaction bytes in local blocks. These are **dev**
 hashes and cannot be looked up on Onyx. The first event has three registrations,
-two attendees and one no-show; the second event remains upcoming.
+two attendees and one no-show following Reveal, using an integer 1 GNOT deposit;
+the second event remains upcoming. Rounding dust is covered in tests.
 
 ## Deploy to Onyx after funding
 
@@ -148,7 +176,7 @@ faucet grant provides room for this demo.
 ```
 
 It verifies chain ID `onyx-1`, deploys with `addpkg`, funds guests, publishes the
-first event, registers three guests, checks in two, settles, and creates the next
+first event, registers three guests, commits two check-ins, reveals to settle, and creates the next
 event. It journals each transaction and appends hashes to `../deploy.md`. On success
 it replaces the deployment placeholder above. The code never calls the faucet.
 If a transaction fails, inspect the journal and chain state before proceeding;
@@ -161,14 +189,16 @@ gnokey supply it automatically; do not enter it as a transaction argument.
 
 | Method | Arguments after `cur` | Effect |
 | --- | --- | --- |
-| `Create` | expectedID, title, description, location, capacity, deposit, deadline, start, end, rule, codeHash | Publish immutable event; returns ID |
+| `Create` | expectedID, title, description, location, capacity, deposit, deadline, start, end, revealDeadline, rule, codeHash, codeLength | Publish immutable event; returns ID |
 | `Join` | id | Lock exact deposit; reserve or queue |
 | `Withdraw` | id | Refund before deadline and promote earliest waiting guest |
-| `CheckIn` | id, code | Verify commitment and refund reserved guest |
-| `Settle` | id | Refund waitlist, distribute no-show pool, record reputation |
+| `CheckIn` | id, commit | Record or replace an address-bound commitment; no refund |
+| `Reveal` | id, code | Organizer-only verification, refunds and settlement |
+| `Refund` | id | Anyone refunds everyone after an unrevealed deadline |
 | `Cancel` | id | Organizer-only full refunds before start |
 | `NextID` | none | Next expected event ID; read-only |
-| `HashCode` | id, code | SHA256 commitment helper; read-only |
+| `HashCode` | id, code | Host hash helper; use offline for live codes |
+| `HashCheckIn` | id, code, who | Address-bound hash helper; use offline for live codes |
 | `Render` | path | Board, `event/<id>`, `person/<address>` |
 
 1 GNOT = 1,000,000 ugnot. Capacity is 1–64, deposit is 1–1,000,000,000 ugnot,
@@ -179,15 +209,18 @@ mutable state pointers or banker capabilities.
 
 ## Limitations and next steps
 
-A shared code proves knowledge, **not physical presence**. The first successful
-transaction makes it public; guests can share it or observe it on-chain. Organizers
-can withhold it, and fake attendance or multiple wallets can distort reputation.
-This is a social commitment tool for trusted communities, not an attendance oracle.
-Next steps are wallet-bound signed attendance vouchers and better host discovery.
+Address binding prevents commitment copying and post-window reveal copying.
+A code still proves knowledge, **not physical presence**. An attendee or malicious
+host can share it during the window, and weak codes can be guessed offline.
+A dishonest host can refuse to reveal, delaying refunds until the fixed deadline,
+but cannot take deposits through that non-reveal path. Reputation does not resist
+multiple wallets. Per-wallet signed attendance vouchers and a better host discovery
+flow are future work. Do not claim this mechanism is a physical attendance oracle.
 
 Guest attendance rate is attended / (attended + missed); waiting, withdrawn and
-cancelled registrations do not count. Pending reserved guests are not counted until
-settlement. Host average turnout is the unweighted average of settled event rates,
+cancelled registrations do not count. Pending commitments are not counted until
+Reveal. Refund fallback creates no attendee/no-show record and increments the
+host Unrevealed counter. Host average turnout is the unweighted average of settled event rates,
 with each rate truncated to whole percent; a zero-reservation event contributes 0%.
 Cancelled events count as hosted but not completed.
 

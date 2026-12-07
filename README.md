@@ -11,20 +11,25 @@ This is an independent hackathon prototype, not an official Gno.land product.
 
 ## Try it
 
-**Onyx deployment:** TESTNET_DEPLOYMENT_PENDING
+**Onyx deployment:** https://onyx.testnets.gno.land/r/g18fgpe74qtv9m8edu5f50x4l89vl72ym2sgrn3z/seatbond
 
-The contract has been tested and exercised on a local gnodev chain. Onyx deployment
-is waiting for a human to obtain faucet tokens through hCaptcha. The expected
-realm is `gno.land/r/g18fgpe74qtv9m8edu5f50x4l89vl72ym2sgrn3z/seatbond`.
-There are no Onyx transactions yet. Public account addresses are in
-[accounts.json](accounts.json); deployment details and transaction hashes are in
-the workspace's `../deploy.md`.
+SeatBond is live on **Onyx / Test17**, chain ID `onyx-1`. The completed demo
+has three reservations, two verified attendees, one no-show and an atomic split
+payout. A second event remains open for registration.
+
+- [Completed workshop](https://onyx.testnets.gno.land/r/g18fgpe74qtv9m8edu5f50x4l89vl72ym2sgrn3z/seatbond:event/1)
+- [Upcoming office hours](https://onyx.testnets.gno.land/r/g18fgpe74qtv9m8edu5f50x4l89vl72ym2sgrn3z/seatbond:event/2)
+- [Guest attendance passport](https://onyx.testnets.gno.land/r/g18fgpe74qtv9m8edu5f50x4l89vl72ym2sgrn3z/seatbond:person/g1h82rs0ksgy9a3fh89phm7dnrltfyjhdackp0a3)
+
+Public identities are in [accounts.json](accounts.json). See the transaction
+receipts below and the workspace's `../deploy.md` for deployment reproduction.
 
 ![Event board](docs/screens/home.png)
 ![Event details and public settlement policy](docs/screens/event.png)
+![Upcoming office hours](docs/screens/upcoming.png)
 ![Guest attendance passport](docs/screens/passport.png)
 
-These screenshots show the **local chain**, not a public testnet deployment.
+These four screenshots show the **live Onyx deployment**, captured after Reveal.
 
 ## How it works
 
@@ -123,10 +128,13 @@ Browse `http://127.0.0.1:18888/r/g18fgpe74qtv9m8edu5f50x4l89vl72ym2sgrn3z/seatbo
 The local runner premines the disposable deployment account and imports public
 account identities from the encrypted keybase. Keep RPC and web ports on loopback.
 It uses real signed transactions and real waiting periods, not mocked UI data.
-The demonstrated flow takes around two minutes.
+The demonstrated flow takes around four minutes, plus any network activation delay.
 
 The local node is in memory: restarting loses transactions. The script refuses to
-repeat a run when its journal exists, to prevent duplicate payments. After
+repeat a run when its journal exists, to prevent duplicate payments. Explicit
+`-Resume` verifies the recorded transaction hashes and successful block receipts
+before skipping their exact action prefix. Review the journal and event time
+windows first; expired registration or check-in windows cannot be rewound. After
 intentionally restarting a fresh **local** chain, archive the local journal before
 repeating the demo. Do not delete an Onyx journal to retry blindly.
 
@@ -164,23 +172,98 @@ hashes and cannot be looked up on Onyx. The first event has three registrations,
 two attendees and one no-show following Reveal, using an integer 1 GNOT deposit;
 the second event remains upcoming. Rounding dust is covered in tests.
 
-## Deploy to Onyx after funding
+## Live Onyx transaction evidence
 
-The machine owner must open https://faucet.gno.land, select Onyx, complete hCaptcha
-and fund **g18fgpe74qtv9m8edu5f50x4l89vl72ym2sgrn3z**. The script funds each guest
-with 60 GNOT and needs additional deployment, storage and gas funds; a 300 GNOT
-faucet grant provides room for this demo.
+[Full delivery receipts](docs/onyx-transactions.json) and
+[verification snapshot](docs/onyx-verification.json) document all **12 successful
+Onyx transactions**. Each hash was recomputed from its committed transaction
+bytes; each delivery receipt was checked for success. Block links below open
+RPC receipts; the snapshot also provides conventional hexadecimal hashes.
+Both deployed `.gno` source files match this repository byte for byte after
+newline normalization. The network adds its publication metadata to gnomod.toml.
+
+| Action | Block / RPC receipt | Transaction hash (base64) |
+| --- | --- | --- |
+| Deploy realm | [1685358](https://rpc.onyx.testnets.gno.land:443/block_results?height=1685358) | `rR+wlJdet9LWGuQrmEg0gMxgJCSTXgnqrOYSkC6qSz8=` |
+| Fund guest1 (5 GNOT) | [1685361](https://rpc.onyx.testnets.gno.land:443/block_results?height=1685361) | `d+o5prQhwOhZeLvXcjyLD4rjy5H4C9prKGDJlzB8aO8=` |
+| Fund guest2 (5 GNOT) | [1685363](https://rpc.onyx.testnets.gno.land:443/block_results?height=1685363) | `4qhf70VIt3ybRlX1ebMQ4WXLE7oR45cyjTIDQJMJJzg=` |
+| Fund guest3 (5 GNOT) | [1685365](https://rpc.onyx.testnets.gno.land:443/block_results?height=1685365) | `JwamPsNuDP2Yx51urZd4p6oCFAGagiBnF2JUzblCbZY=` |
+| Create workshop #1 | [1685445](https://rpc.onyx.testnets.gno.land:443/block_results?height=1685445) | `Zno48qcPViRGLMt6N3qovZImhoJYGJml7oFBdyX6NVc=` |
+| Join guest1 | [1685447](https://rpc.onyx.testnets.gno.land:443/block_results?height=1685447) | `Fz/DRK4HA8TPob22qIj8AmzAF/dWA5HZaMjKq3Xw4LI=` |
+| Join guest2 | [1685449](https://rpc.onyx.testnets.gno.land:443/block_results?height=1685449) | `jRITQze1XEVS+B1isAZkWUn25EPA5nhQHxOgbTexbmM=` |
+| Join guest3 | [1685451](https://rpc.onyx.testnets.gno.land:443/block_results?height=1685451) | `ewe8Ps1Umd/LYGZKNh8HQ3hT2PKA8D9S2SKDTGdd6YE=` |
+| CheckIn guest1 | [1685472](https://rpc.onyx.testnets.gno.land:443/block_results?height=1685472) | `Umy9rD736wipdhecNz5cErXliw8LOEgZvTbmG0W4cqk=` |
+| CheckIn guest2 | [1685474](https://rpc.onyx.testnets.gno.land:443/block_results?height=1685474) | `+DapRHlY3t7qSi/OihpxJD6deZlD0+A7XENVhlxOrT0=` |
+| Reveal and split payout | [1685496](https://rpc.onyx.testnets.gno.land:443/block_results?height=1685496) | `VGm+pYGOTZvPLLp5JZPFw0qHpTHEPKljt2f/4q8wrWE=` |
+| Create upcoming event #2 | [1685498](https://rpc.onyx.testnets.gno.land:443/block_results?height=1685498) | `WKMNey+l6K4nEmoQnZR8xL0GgPJZ0BG2ICcK2AB37qY=` |
+
+The 1 GNOT split demo is settled. The Reveal receipt contains a 1 GNOT deposit
+refund and a 0.5 GNOT reward for each attendee; the absent guest receives neither.
+The event escrow is empty. Event #2 remains upcoming with no guest funds locked.
+
+Balances checked at **2026-12-07T08:41:10.360069+00:00**:
+
+| Account | Remaining ugnot | Remaining GNOT |
+| --- | ---: | ---: |
+| deployer | 80999900 | 80.999900 |
+| guest1 | 5198000 | 5.198000 |
+| guest2 | 5230500 | 5.230500 |
+| guest3 | 3839800 | 3.839800 |
+
+Across the four disposable accounts, 95.268200 GNOT remains
+from the initial 100 GNOT. The net protocol gas and storage cost is
+**4.731800 GNOT**; guest funding and escrow payouts are internal transfers.
+
+Recheck public evidence without accessing the keybase:
+
+```powershell
+python scripts/verify-onyx.py
+```
+
+## Onyx deployment and budget
+
+The owner funded the disposable deployer with **100 GNOT** through the official
+faucet. No additional faucet request was needed. Guest transfers were reduced to
+**5 GNOT each** (15 GNOT total), enough for their 1 GNOT deposit, transaction fees
+and storage. The initial estimate was below 5 GNOT for all deployment, storage
+and transaction costs, leaving ample headroom. Guest funding remains in their
+accounts and is not a protocol fee. Final balances are recorded with the receipt
+verification below.
+
+For a **fresh**, funded deployment account and realm:
 
 ```powershell
 .\deploy-onyx.ps1
 ```
 
-It verifies chain ID `onyx-1`, deploys with `addpkg`, funds guests, publishes the
-first event, registers three guests, commits two check-ins, reveals to settle, and creates the next
-event. It journals each transaction and appends hashes to `../deploy.md`. On success
-it replaces the deployment placeholder above. The code never calls the faucet.
-If a transaction fails, inspect the journal and chain state before proceeding;
-the script intentionally refuses automatic retries of partial deployments.
+It checks chain ID `onyx-1`, deploys with `addpkg`, funds the three guests, waits
+for the network to mark the package live, creates an event, registers three
+guests, commits two check-ins, reveals to settle, and creates an upcoming event.
+Each signed transaction pays 0.1 GNOT gas, with bounded additional storage
+deposits. The script never calls the faucet and never exports wallet secrets.
+
+Onyx initially accepted the package as **inert**. An immediate first call failed
+in simulation (`unexpected node with location`), with no broadcast or fee.
+After network activation, the verified journal was resumed without repeating
+the package submission or guest transfers. The script now waits for activation.
+
+```powershell
+# Only after reviewing a partial journal and the current event deadlines:
+.\deploy-onyx.ps1 -Resume
+```
+
+The journal is written after every confirmed transaction; unknown or failed
+receipts stop the flow. Do not delete it to repeat an Onyx deployment. This is a
+single-run demo, not a general unattended recovery service. Review chain state
+if interrupted between broadcast and journaling. Signing reads the password
+from the ignored encrypted-keybase directory over stdin; no secret is passed
+as a command argument.
+
+To recapture the public pages:
+
+```powershell
+python scripts/screenshots.py --base https://onyx.testnets.gno.land
+```
 
 ## Contract interface
 

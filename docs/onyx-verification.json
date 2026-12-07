@@ -1,0 +1,157 @@
+{
+  "verified_at_utc": "2026-12-07T08:41:10.360069+00:00",
+  "chain_id": "onyx-1",
+  "realm": "gno.land/r/g18fgpe74qtv9m8edu5f50x4l89vl72ym2sgrn3z/seatbond",
+  "package_metadata": {
+    "path": "gno.land/r/g18fgpe74qtv9m8edu5f50x4l89vl72ym2sgrn3z/seatbond",
+    "status": "live",
+    "creator": "g18fgpe74qtv9m8edu5f50x4l89vl72ym2sgrn3z",
+    "height": 1685358,
+    "max_deposit": "10000000ugnot"
+  },
+  "source_sha256": {
+    "seatbond.gno": "667f8f2b60d69044f864ba24c4c3341cc639e3c77cc70941c74a8a687e41eb66",
+    "render.gno": "84d085c7ea96aa21481ea46382ab599ef20d82f68b4470cb06a604494dd912fc"
+  },
+  "module_publication_metadata": {
+    "creator": "g18fgpe74qtv9m8edu5f50x4l89vl72ym2sgrn3z",
+    "height": 1685358,
+    "max_deposit": "10000000ugnot"
+  },
+  "transactions": [
+    {
+      "label": "Deploy SeatBond",
+      "height": 1685358,
+      "hash": "rR+wlJdet9LWGuQrmEg0gMxgJCSTXgnqrOYSkC6qSz8=",
+      "hex": "AD1FB094975EB7D2D61AE42B98483480CC602424935E09EAACE612902EAA4B3F",
+      "receipt_url": "https://rpc.onyx.testnets.gno.land:443/block_results?height=1685358"
+    },
+    {
+      "label": "Fund guest1",
+      "height": 1685361,
+      "hash": "d+o5prQhwOhZeLvXcjyLD4rjy5H4C9prKGDJlzB8aO8=",
+      "hex": "77EA39A6B421C0E85978BBD7723C8B0F8AE3CB91F80BDA6B2860C997307C68EF",
+      "receipt_url": "https://rpc.onyx.testnets.gno.land:443/block_results?height=1685361"
+    },
+    {
+      "label": "Fund guest2",
+      "height": 1685363,
+      "hash": "4qhf70VIt3ybRlX1ebMQ4WXLE7oR45cyjTIDQJMJJzg=",
+      "hex": "E2A85FEF4548B77C9B4655F579B310E165CB13BA11E397328D32034093092738",
+      "receipt_url": "https://rpc.onyx.testnets.gno.land:443/block_results?height=1685363"
+    },
+    {
+      "label": "Fund guest3",
+      "height": 1685365,
+      "hash": "JwamPsNuDP2Yx51urZd4p6oCFAGagiBnF2JUzblCbZY=",
+      "hex": "2706A63EC36E0CFD98C79D6EAD9778A7AA0214019A822067176254CDB9426D96",
+      "receipt_url": "https://rpc.onyx.testnets.gno.land:443/block_results?height=1685365"
+    },
+    {
+      "label": "Create deployer",
+      "height": 1685445,
+      "hash": "Zno48qcPViRGLMt6N3qovZImhoJYGJml7oFBdyX6NVc=",
+      "hex": "667A38F2A70F5624462CCB7A377AA8BD92268682581899A5EE81417725FA3557",
+      "receipt_url": "https://rpc.onyx.testnets.gno.land:443/block_results?height=1685445"
+    },
+    {
+      "label": "Join guest1",
+      "height": 1685447,
+      "hash": "Fz/DRK4HA8TPob22qIj8AmzAF/dWA5HZaMjKq3Xw4LI=",
+      "hex": "173FC344AE0703C4CFA1BDB6A888FC026CC017F7560391D968C8CAAB75F0E0B2",
+      "receipt_url": "https://rpc.onyx.testnets.gno.land:443/block_results?height=1685447"
+    },
+    {
+      "label": "Join guest2",
+      "height": 1685449,
+      "hash": "jRITQze1XEVS+B1isAZkWUn25EPA5nhQHxOgbTexbmM=",
+      "hex": "8D12134337B55C4552F81D62B006645949F6E443C0E678501F13A06D37B16E63",
+      "receipt_url": "https://rpc.onyx.testnets.gno.land:443/block_results?height=1685449"
+    },
+    {
+      "label": "Join guest3",
+      "height": 1685451,
+      "hash": "ewe8Ps1Umd/LYGZKNh8HQ3hT2PKA8D9S2SKDTGdd6YE=",
+      "hex": "7B07BC3ECD5499DFCB60664A361F07437853D8F280F03F52D922834C675DE981",
+      "receipt_url": "https://rpc.onyx.testnets.gno.land:443/block_results?height=1685451"
+    },
+    {
+      "label": "CheckIn guest1",
+      "height": 1685472,
+      "hash": "Umy9rD736wipdhecNz5cErXliw8LOEgZvTbmG0W4cqk=",
+      "hex": "526CBDAC3EF7EB08A976179C373E5C12B5E58B0F0B384819BD36E61B45B872A9",
+      "receipt_url": "https://rpc.onyx.testnets.gno.land:443/block_results?height=1685472"
+    },
+    {
+      "label": "CheckIn guest2",
+      "height": 1685474,
+      "hash": "+DapRHlY3t7qSi/OihpxJD6deZlD0+A7XENVhlxOrT0=",
+      "hex": "F836A9447958DEDEEA4A2FCE8A1A71243E9D799943D3E03B5C4355865C4EAD3D",
+      "receipt_url": "https://rpc.onyx.testnets.gno.land:443/block_results?height=1685474"
+    },
+    {
+      "label": "Reveal deployer",
+      "height": 1685496,
+      "hash": "VGm+pYGOTZvPLLp5JZPFw0qHpTHEPKljt2f/4q8wrWE=",
+      "hex": "5469BEA5818E4D9BCF2CBA792593C5C34A87A531C43CA963B767FFE2AF30AD61",
+      "receipt_url": "https://rpc.onyx.testnets.gno.land:443/block_results?height=1685496"
+    },
+    {
+      "label": "Create deployer",
+      "height": 1685498,
+      "hash": "WKMNey+l6K4nEmoQnZR8xL0GgPJZ0BG2ICcK2AB37qY=",
+      "hex": "58A30D7B2FA5E8AE27126A109D947CC4BD0680F259D011B620270AD80077EEA6",
+      "receipt_url": "https://rpc.onyx.testnets.gno.land:443/block_results?height=1685498"
+    }
+  ],
+  "reveal_transfers": [
+    {
+      "@type": "/bank.TransferEvent",
+      "from": "g1h6ad5zl85zwgw2qjyukfaj7q43qyw06tlvmwc3",
+      "to": "g1h82rs0ksgy9a3fh89phm7dnrltfyjhdackp0a3",
+      "coins": "1000000ugnot"
+    },
+    {
+      "@type": "/bank.TransferEvent",
+      "from": "g1h6ad5zl85zwgw2qjyukfaj7q43qyw06tlvmwc3",
+      "to": "g1eeg6qqzp4xpqtj065re5v82hj6cnpgwrgjh6a3",
+      "coins": "1000000ugnot"
+    },
+    {
+      "@type": "/bank.TransferEvent",
+      "from": "g1h6ad5zl85zwgw2qjyukfaj7q43qyw06tlvmwc3",
+      "to": "g1h82rs0ksgy9a3fh89phm7dnrltfyjhdackp0a3",
+      "coins": "500000ugnot"
+    },
+    {
+      "@type": "/bank.TransferEvent",
+      "from": "g1h6ad5zl85zwgw2qjyukfaj7q43qyw06tlvmwc3",
+      "to": "g1eeg6qqzp4xpqtj065re5v82hj6cnpgwrgjh6a3",
+      "coins": "500000ugnot"
+    }
+  ],
+  "balances": {
+    "deployer": {
+      "address": "g18fgpe74qtv9m8edu5f50x4l89vl72ym2sgrn3z",
+      "ugnot": 80999900
+    },
+    "guest1": {
+      "address": "g1h82rs0ksgy9a3fh89phm7dnrltfyjhdackp0a3",
+      "ugnot": 5198000
+    },
+    "guest2": {
+      "address": "g1eeg6qqzp4xpqtj065re5v82hj6cnpgwrgjh6a3",
+      "ugnot": 5230500
+    },
+    "guest3": {
+      "address": "g1f50zehl5uwqttzvtuvp87s3ef3644ruga4u2jl",
+      "ugnot": 3839800
+    }
+  },
+  "escrow": {
+    "address": "g1h6ad5zl85zwgw2qjyukfaj7q43qyw06tlvmwc3",
+    "ugnot": 0
+  },
+  "initial_funding_ugnot": 100000000,
+  "net_protocol_cost_ugnot": 4731800
+}

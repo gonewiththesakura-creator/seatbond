@@ -2,6 +2,10 @@
 
 **Refundable event deposits that turn “I'll be there” into a small, visible commitment.**
 
+▶ **[Watch the 2-minute demo video](https://github.com/gonewiththesakura-creator/seatbond/releases/download/v1.0/seatbond-demo.mp4)** ·
+[Release v1.0](https://github.com/gonewiththesakura-creator/seatbond/releases/tag/v1.0) ·
+[Live on Onyx testnet](https://onyx.testnets.gno.land/r/g18fgpe74qtv9m8edu5f50x4l89vl72ym2sgrn3z/seatbond)
+
 Free workshops and office hours lose seats to no-shows. SeatBond lets guests lock a
 small native GNOT deposit, recover it when the organizer reveals after check-in closes, and share
 the no-show pool under rules published before anyone registers. The event ledger,
